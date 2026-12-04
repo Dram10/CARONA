@@ -11,6 +11,7 @@ export default function Perfil({ me, session, done, toast }) {
   const [consent, setConsent] = useState(!first)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
@@ -26,6 +27,15 @@ export default function Perfil({ me, session, done, toast }) {
     if (error) return setErr(error.message)
     toast(first ? 'Cadastro feito! Bem-vindo.' : 'Perfil atualizado.')
     done()
+  }
+
+  async function deleteAccount() {
+    setBusy(true)
+    const { error } = await supabase.rpc('delete_my_account')
+    setBusy(false)
+    if (error) return setErr('Não foi possível apagar: ' + error.message)
+    await supabase.auth.signOut()
+    toast('Sua conta foi apagada.')
   }
 
   return (
@@ -47,7 +57,7 @@ export default function Perfil({ me, session, done, toast }) {
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
               Autorizo a ONG Sonhar Acordado a guardar meu nome, celular e bairro para organizar caronas. Esses dados
-              ficam visíveis apenas para pessoas cadastradas no app e posso pedir para apagá-los quando quiser.
+              ficam visíveis apenas para membros aprovados pela coordenação e posso apagá-los quando quiser em "Meu perfil".
             </span>
           </label>
         )}
@@ -55,6 +65,25 @@ export default function Perfil({ me, session, done, toast }) {
         <button className="btn wide" disabled={busy}>{busy ? 'Salvando…' : first ? 'Concluir cadastro' : 'Salvar'}</button>
         {!first && <button type="button" className="btn ghost wide" onClick={done}>Voltar</button>}
       </form>
+      {!first && (
+        <>
+          <h2>Apagar minha conta</h2>
+          <p className="meta">
+            Apaga seu login, seu cadastro, as caronas que você oferece, suas reservas e seus pedidos. Não dá para desfazer.
+          </p>
+          {deleting ? (
+            <div className="cbox">
+              <b>Tem certeza? Tudo será apagado.</b>
+              <div className="acts">
+                <button className="btn" onClick={deleteAccount} disabled={busy}>Sim, apagar tudo</button>
+                <button className="btn ghost" onClick={() => setDeleting(false)}>Não</button>
+              </div>
+            </div>
+          ) : (
+            <button className="btn ghost" onClick={() => setDeleting(true)}>Apagar minha conta</button>
+          )}
+        </>
+      )}
     </main>
   )
 }

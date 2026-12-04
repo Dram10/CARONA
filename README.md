@@ -43,11 +43,27 @@ Tudo abaixo usa planos gratuitos.
 2. No Supabase, em **SQL Editor**, rode (trocando o e-mail):
 
    ```sql
-   update public.profiles set is_coord = true
+   update public.profiles set is_coord = true, approved = true
      where id = (select id from auth.users where email = 'seu-email@exemplo.com');
    ```
 
 3. Recarregue o app: a aba **Coordenação** aparece. A partir daí, você mesmo pode tornar outras pessoas coordenação pelo app, em "Ver pessoas cadastradas".
+
+### Aprovação de cadastros
+
+Qualquer pessoa com o link consegue criar uma conta, mas só vê caronas e telefones depois que a coordenação aprova.
+Os cadastros novos aparecem no topo da aba **Coordenação**, em "Cadastros aguardando aprovação".
+A coordenação também pode tirar o acesso de alguém em "Ver pessoas cadastradas".
+
+### Atualizar um banco que já estava no ar
+
+Quando o `supabase/schema.sql` mudar, cole o arquivo inteiro de novo no **SQL Editor** e clique em **Run**. Ele não apaga dados.
+
+Na atualização de segurança de dezembro de 2026 (aprovação de cadastros), rode também, uma única vez, a linha abaixo para aprovar quem já usava o app:
+
+```sql
+update public.profiles set approved = true;
+```
 
 ### 4. Instalar no celular
 
@@ -58,8 +74,9 @@ Abra o endereço do app no celular.
 ## Privacidade (LGPD)
 
 No primeiro acesso, cada pessoa autoriza o uso de nome, celular e bairro para organizar as caronas.
-Esses dados só aparecem para quem tem conta no app. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
-Para apagar os dados de alguém, a coordenação pode remover o usuário em **Supabase > Authentication > Users** (o perfil e as reservas são apagados juntos).
+Os dados só aparecem para membros aprovados pela coordenação. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
+Cada pessoa pode apagar a própria conta em **Meu perfil > Apagar minha conta**; isso remove login, cadastro, caronas, reservas e pedidos.
+A coordenação também pode remover alguém em **Supabase > Authentication > Users**.
 
 ## Para quem for mexer no código
 
