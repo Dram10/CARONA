@@ -193,6 +193,7 @@ nav { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .btn, .tab i { transition: none; } }
 
 /* Botões do Google Maps */
-.btn.maps { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--sea); }
-.acts.maps-row { margin-top: 0; }
-.acts.maps-row > .btn { flex: 0 1 auto; }
+.btn.maps { gap: 6px; color: var(--seaInk); }
+.btn.maps svg { flex: none; }
+.acts.maps-row { margin-top: 0; gap: 6px; }
+.acts.maps-row > .btn { flex: 1 1 0; min-height: 42px; padding: 4px 10px; font-size: 14px; }
