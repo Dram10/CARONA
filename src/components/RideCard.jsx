@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
-import { confirmWindow, dayName, firstName, hhmm, initials, waLink, when } from '../lib.js'
+import { confirmWindow, dayName, firstName, hhmm, initials, mapsRoute, waLink, when } from '../lib.js'
 
 export const WaIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -13,6 +13,23 @@ export function WaButton({ phone, text, children, onClick, small }) {
   return (
     <a className={'btn wa' + (small ? ' sm' : '')} href={waLink(phone, text)} target="_blank" rel="noopener noreferrer" onClick={onClick}>
       <WaIcon />
+      {children}
+    </a>
+  )
+}
+
+export const PinIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    <circle cx="12" cy="10" r="2.5" fill="currentColor" />
+  </svg>
+)
+
+// Abre o Google Maps (no celular, abre o app do Maps)
+export function MapsButton({ href, children, small = true }) {
+  return (
+    <a className={'btn quiet maps' + (small ? ' sm' : '')} href={href} target="_blank" rel="noopener noreferrer">
+      <PinIcon />
       {children}
     </a>
   )
@@ -83,6 +100,12 @@ export default function RideCard({ r, view, me, people, run, toast }) {
 
       {r.delay_min && <div><span className="chip late">Atraso de ~{r.delay_min} min avisado pelo motorista</span></div>}
       {r.note && <p className="note">{r.note}</p>}
+
+      <div className="acts maps-row">
+        <MapsButton href={mapsRoute(r.origin, r.destination)}>Ver rota no Maps</MapsButton>
+        {view === 'passageiro' && <MapsButton href={mapsRoute(null, r.origin)}>Ir até o ponto de saída</MapsButton>}
+        {view === 'motorista' && <MapsButton href={mapsRoute(null, r.destination)}>Navegar até o destino</MapsButton>}
+      </div>
 
       <div className="driver">
         <span className="av" aria-hidden="true">{initials(driver.name)}</span>

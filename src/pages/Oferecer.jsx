@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
-import { DESTINOS, iso } from '../lib.js'
+import { DESTINOS, iso, mapsPlace } from '../lib.js'
 
 // Formulário para o motorista oferecer uma carona.
 export default function Oferecer({ me, run, go }) {
@@ -33,7 +33,13 @@ export default function Oferecer({ me, run, go }) {
           <label>Dia<input type="date" required min={iso(0)} value={f.date} onChange={set('date')} /></label>
           <label>Saída<input type="time" required value={f.time} onChange={set('time')} /></label>
         </div>
-        <label>Saindo de<input required minLength={2} maxLength={120} placeholder="Bairro ou ponto de encontro" value={f.origin} onChange={set('origin')} /></label>
+        <label>Saindo de<input required minLength={2} maxLength={120} placeholder="Ex.: Padaria Pão Quente, Rua das Flores, 120" value={f.origin} onChange={set('origin')} /></label>
+        {f.origin.trim().length > 2 && (
+          <p className="meta" style={{ margin: '-6px 0 0' }}>
+            Dica: um endereço com rua e número ajuda o passageiro a achar você.{' '}
+            <a href={mapsPlace(f.origin)} target="_blank" rel="noopener noreferrer">Conferir no Maps</a>
+          </p>
+        )}
         <label>Indo para<input required minLength={2} maxLength={120} list="destinos" value={f.destination} onChange={set('destination')} /></label>
         <div>
           <label htmlFor="vagas">Vagas no carro</label>
