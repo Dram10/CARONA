@@ -57,7 +57,7 @@ export const CIDADE = import.meta.env.VITE_CIDADE || 'Campo Limpo Paulista, SP'
 // Endereço real de cada destino da ONG, para o Maps achar o lugar certo.
 // Preencha com rua, número e cidade. Ex.: 'Sede da ONG': 'Rua Exemplo, 100, Campo Limpo Paulista, SP'
 export const ENDERECOS = {
-  'Sede da ONG': '',
+  'Sede da ONG': 'Moinho, Campo Limpo Paulista, SP', // trocar pela rua e número da sede
   'Ação na Praça Central': '',
   'Reunião de voluntários': '',
   'Bazar solidário': '',
