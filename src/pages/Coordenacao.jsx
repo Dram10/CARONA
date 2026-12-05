@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
-import { WaButton, paxStatus } from '../components/RideCard.jsx'
-import { confirmWindow, dayName, firstName, hhmm, shortDay, showPhone, when } from '../lib.js'
+import { WaButton, paxStatus, MapsButton } from '../components/RideCard.jsx'
+import { confirmWindow, dayName, firstName, hhmm, shortDay, showPhone, when, mapsRoute } from '../lib.js'
 
 // Painel da coordenação: pedidos para encaixar, confirmações e ocupação.
 export default function Coordenacao({ me, rides, people, requests, run, toast }) {
@@ -82,6 +82,7 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
                 ? opts.map((r) => <button key={r.id} className="btn sea" onClick={() => assign(x, r)}>Encaixar com {firstName(name(r.driver_id))} às {hhmm(r.ride_time)}</button>)
                 : <span className="chip">Nenhuma carona com vaga nesse dia</span>}
               <WaButton phone={p.phone} text={`Oi, ${firstName(p.name)}! Aqui é ${me.name}, da coordenação da Sonhar Acordado, sobre seu pedido de carona para ${shortDay(x.req_date)}.`}>Falar</WaButton>
+              <MapsButton href={mapsRoute(x.origin, x.destination)}>Rota</MapsButton>
             </div>
           </div>
         )
