@@ -54,8 +54,16 @@ export function waLink(phone, text) {
 // Cidade usada para completar endereços curtos como "Centro" (VITE_CIDADE na Vercel).
 // Se o endereço já tiver vírgula (ex.: "Rua X, 100"), ele vai como está.
 export const CIDADE = import.meta.env.VITE_CIDADE || 'Campo Limpo Paulista, SP'
+// Endereço real de cada destino da ONG, para o Maps achar o lugar certo.
+// Preencha com rua, número e cidade. Ex.: 'Sede da ONG': 'Rua Exemplo, 100, Campo Limpo Paulista, SP'
+export const ENDERECOS = {
+  'Sede da ONG': '',
+  'Ação na Praça Central': '',
+  'Reunião de voluntários': '',
+  'Bazar solidário': '',
+}
 const lugar = (q) => {
-  const t = String(q || '').trim()
+  const t = ENDERECOS[String(q || '').trim()] || String(q || '').trim()
   return CIDADE && !t.includes(',') ? `${t}, ${CIDADE}` : t
 }
 // Rota de um lugar a outro. Sem origem, o Maps usa a localização atual do celular.
