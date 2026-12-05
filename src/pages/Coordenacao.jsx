@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
-import { WaButton, paxStatus } from '../components/RideCard.jsx'
-import { confirmWindow, dayName, firstName, hhmm, shortDay, showPhone, when } from '../lib.js'
+import { WaButton, paxStatus, MapsButton } from '../components/RideCard.jsx'
+import { confirmWindow, dayName, firstName, hhmm, shortDay, showPhone, when, mapsRoute } from '../lib.js'
 
 // Painel da coordenação: pedidos para encaixar, confirmações e ocupação.
 export default function Coordenacao({ me, rides, people, requests, run, toast }) {
@@ -55,9 +55,9 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
           <h2>Cadastros aguardando aprovação ({waiting.length})</h2>
           <p className="meta">Só aprove quem você reconhece como voluntário ou participante da ONG. Antes disso, a pessoa não vê caronas nem telefones.</p>
           {waiting.map((p) => (
-            <div key={p.id} className="card acts" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 0 }}>
+            <div key={p.id} className="card row">
               <span><b>{p.name}</b><br /><span className="meta">{showPhone(p.phone)}{p.bairro ? ' · ' + p.bairro : ''}</span></span>
-              <span className="acts" style={{ marginTop: 0 }}>
+              <span className="acts">
                 <button className="btn sea" onClick={() => setAccess(p, true)}>Aprovar</button>
                 <WaButton phone={p.phone} text={`Oi, ${firstName(p.name)}! Aqui é ${me.name}, da coordenação da Sonhar Acordado. Recebemos seu cadastro no app de caronas.`}>Falar</WaButton>
               </span>
@@ -75,13 +75,14 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
         const p = people[x.person_id] || {}
         return (
           <div key={x.id} className="card">
-            <div className="route">{name(x.person_id)}</div>
-            <div className="meta">{dayName(x.req_date)}, {hhmm(x.req_time)} · {x.origin} → {x.destination}{x.note ? ' · ' + x.note : ''}</div>
+            <div style={{ fontWeight: 700 }}>{name(x.person_id)}</div>
+            <div className="meta" style={{ marginBottom: 10 }}>{dayName(x.req_date)}, {hhmm(x.req_time)} · {x.origin} → {x.destination}{x.note ? ' · ' + x.note : ''}</div>
             <div className="acts">
               {opts.length
                 ? opts.map((r) => <button key={r.id} className="btn sea" onClick={() => assign(x, r)}>Encaixar com {firstName(name(r.driver_id))} às {hhmm(r.ride_time)}</button>)
                 : <span className="chip">Nenhuma carona com vaga nesse dia</span>}
               <WaButton phone={p.phone} text={`Oi, ${firstName(p.name)}! Aqui é ${me.name}, da coordenação da Sonhar Acordado, sobre seu pedido de carona para ${shortDay(x.req_date)}.`}>Falar</WaButton>
+              <MapsButton href={mapsRoute(x.origin, x.destination)}>Rota</MapsButton>
             </div>
           </div>
         )
@@ -92,7 +93,7 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
       {pending.map(({ r, b }) => {
         const p = people[b.passenger_id] || {}
         return (
-          <div key={b.id} className="card acts" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 0 }}>
+          <div key={b.id} className="card row">
             <span><b>{p.name}</b><br /><span className="meta">{when(r)} com {firstName(name(r.driver_id))}</span></span>
             <WaButton phone={p.phone} text={`Oi, ${firstName(p.name)}! Lembrete da carona Sonhar Acordado ${when(r)} (${r.origin} → ${r.destination}). Confirme no app se vai mesmo, por favor, para liberarmos a vaga se não puder.`}>Lembrar</WaButton>
           </div>
@@ -128,10 +129,10 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
         <>
           <h2>Pessoas cadastradas ({Object.keys(people).length})</h2>
           {Object.values(people).sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
-            <div key={p.id} className="card acts" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 0 }}>
+            <div key={p.id} className="card row">
               <span><b>{p.name}</b> {p.is_coord && <span className="chip ok">coordenação</span>}{!p.approved && !p.is_coord && <span className="chip">aguardando</span>}<br /><span className="meta">{showPhone(p.phone)}{p.bairro ? ' · ' + p.bairro : ''}</span></span>
               {p.id !== me.id && (
-                <span className="acts" style={{ marginTop: 0 }}>
+                <span className="acts">
                   {!p.is_coord && <button className="btn ghost" onClick={() => setAccess(p, !p.approved)}>{p.approved ? 'Tirar acesso' : 'Aprovar'}</button>}
                   <button className="btn ghost" onClick={() => toggleCoord(p)}>{p.is_coord ? 'Tirar da coordenação' : 'Tornar coordenação'}</button>
                 </span>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
-import { confirmWindow, dayName, firstName, hhmm, waLink, when } from '../lib.js'
+import { confirmWindow, dayName, firstName, hhmm, initials, mapsRoute, waLink, when } from '../lib.js'
 
 export const WaIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -9,10 +9,27 @@ export const WaIcon = () => (
   </svg>
 )
 
-export function WaButton({ phone, text, children, onClick }) {
+export function WaButton({ phone, text, children, onClick, small }) {
   return (
-    <a className="btn wa" href={waLink(phone, text)} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+    <a className={'btn wa' + (small ? ' sm' : '')} href={waLink(phone, text)} target="_blank" rel="noopener noreferrer" onClick={onClick}>
       <WaIcon />
+      {children}
+    </a>
+  )
+}
+
+export const PinIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    <circle cx="12" cy="10" r="2.5" fill="currentColor" />
+  </svg>
+)
+
+// Abre o Google Maps (no celular, abre o app do Maps)
+export function MapsButton({ href, children, small = true }) {
+  return (
+    <a className={'btn quiet maps' + (small ? ' sm' : '')} href={href} target="_blank" rel="noopener noreferrer">
+      <PinIcon />
       {children}
     </a>
   )
@@ -68,34 +85,50 @@ export default function RideCard({ r, view, me, people, run, toast }) {
     return `Oi, ${n}! Aqui é ${driver.name}, d${tag.slice(1)}.`
   }
 
+  const free = left(r)
+  const paxClass = (c) => (c === 'ok' ? 'p ok' : c === '' ? 'p wait' : 'p')
+
   return (
-    <article className="card ride">
-      <div className="time">{hhmm(r.ride_time)}</div>
-      <div className="route">{r.origin}<i>→</i>{r.destination}</div>
-      <div className="meta">
-        {view !== 'lista' && dayName(r.ride_date) + ' · '}Motorista: {driver.name}{r.note ? ' · ' + r.note : ''}
+    <article className={'card ride' + (r.delay_min ? ' late' : '')}>
+      <div className="ride-top">
+        <div className="time">{hhmm(r.ride_time)}{view !== 'lista' && <small>{dayName(r.ride_date)}</small>}</div>
+        <ol className="route" aria-label={`De ${r.origin} para ${r.destination}`}>
+          <li>{r.origin}</li>
+          <li>{r.destination}</li>
+        </ol>
       </div>
-      <span className="seats">
-        {Array.from({ length: r.seats }, (_, i) => <span key={i} className={'seat' + (i < r.pax.length ? ' on' : '')} />)}
-        &nbsp;{left(r) ? `${left(r)} ${left(r) > 1 ? 'vagas livres' : 'vaga livre'}` : 'lotada'}
-      </span>
 
-      {r.delay_min && <div className="full"><span className="chip late">Motorista avisou atraso de ~{r.delay_min} min</span></div>}
+      {r.delay_min && <div><span className="chip late">Atraso de ~{r.delay_min} min avisado pelo motorista</span></div>}
+      {r.note && <p className="note">{r.note}</p>}
 
-      {seeList && view !== 'motorista' && (
-        <div className="meta full">
-          Passageiros: {r.pax.length ? r.pax.map((b, i) => {
+      <div className="acts maps-row">
+        <MapsButton href={mapsRoute(r.origin, r.destination)}>Ver rota no Maps</MapsButton>
+        {view === 'passageiro' && <MapsButton href={mapsRoute(null, r.origin)}>Ir até o ponto de saída</MapsButton>}
+        {view === 'motorista' && <MapsButton href={mapsRoute(null, r.destination)}>Navegar até o destino</MapsButton>}
+      </div>
+
+      <div className="driver">
+        <span className="av" aria-hidden="true">{initials(driver.name)}</span>
+        <div><b>{isDriver ? 'Você' : driver.name}</b><span>motorista</span></div>
+        <div className={'seats' + (free ? '' : ' full')} aria-label={`${r.pax.length} de ${r.seats} vagas ocupadas`}>
+          <span className="row">{Array.from({ length: r.seats }, (_, i) => <span key={i} className={'seat' + (i < r.pax.length ? ' on' : '')} />)}</span>
+          {free ? `${free} ${free > 1 ? 'vagas livres' : 'vaga livre'}` : 'lotada'}
+        </div>
+      </div>
+
+      {seeList && view !== 'motorista' && r.pax.length > 0 && (
+        <div className="pax" aria-label="Passageiros">
+          {r.pax.map((b) => {
             const [t, c] = paxStatus(r, b)
-            return <span key={b.id}>{i ? ', ' : ''}{people[b.passenger_id]?.name || 'Alguém'} <span className={'st ' + c}>{t}</span></span>
-          }) : 'ninguém ainda'}
+            return <span key={b.id} className={paxClass(c)}>{people[b.passenger_id]?.name || 'Alguém'} <small>{t}</small></span>
+          })}
         </div>
       )}
 
       {/* ----- Lista geral ----- */}
-      {view === 'lista' && (
-        <div className="acts full">
-          {isDriver ? <span className="chip ok">Você é o motorista</span>
-            : <button className="btn" onClick={join} disabled={!left(r)}>{left(r) ? 'Reservar vaga' : 'Carona lotada'}</button>}
+      {view === 'lista' && !isDriver && (
+        <div className="acts">
+          <button className="btn" onClick={join} disabled={!free}>{free ? 'Reservar vaga' : 'Carona lotada'}</button>
         </div>
       )}
 
@@ -103,22 +136,22 @@ export default function RideCard({ r, view, me, people, run, toast }) {
       {view === 'passageiro' && mine && (
         <>
           {confirmWindow(r) && (mine.confirmed_at
-            ? <div className="cbox ok full"><b>Presença confirmada.</b> {firstName(driver.name)} já sabe que você vai.</div>
-            : <div className="cbox full">
+            ? <div className="cbox ok"><span><b>Presença confirmada.</b> {firstName(driver.name)} já sabe que você vai.</span></div>
+            : <div className="cbox">
                 <b>Sua carona é {when(r)}. Você vai mesmo?</b>
                 <div className="acts">
                   <button className="btn sea" onClick={confirm}>Vou sim</button>
                   <button className="btn ghost" onClick={giveUp}>Não vou mais</button>
                 </div>
               </div>)}
-          <div className="acts full">
+          <div className="acts">
             <WaButton phone={driver.phone} text={`Oi, ${firstName(driver.name)}! Aqui é ${me.name}, d${tag.slice(1)}. Vou atrasar uns minutinhos, pode me esperar?`}>
-              Avisar que vou atrasar
+              Vou atrasar
             </WaButton>
             <WaButton phone={driver.phone} text={`Oi, ${firstName(driver.name)}! Aqui é ${me.name}, d${tag.slice(1)}.`}>
               Falar com {firstName(driver.name)}
             </WaButton>
-            {!confirmWindow(r) && <button className="btn ghost" onClick={leave}>Cancelar minha vaga</button>}
+            {!confirmWindow(r) && <button className="btn quiet" onClick={leave}>Cancelar minha vaga</button>}
           </div>
         </>
       )}
@@ -126,41 +159,41 @@ export default function RideCard({ r, view, me, people, run, toast }) {
       {/* ----- Sou o motorista ----- */}
       {view === 'motorista' && (
         <>
-          <div className="full">
-            {r.pax.length === 0 && <p className="meta">Ninguém reservou ainda.</p>}
+          <div>
+            {r.pax.length === 0 && <p className="meta" style={{ margin: 0 }}>Ninguém reservou ainda.</p>}
             {r.pax.map((b) => {
               const p = people[b.passenger_id] || {}
               const [t, c] = paxStatus(r, b)
               return (
-                <div key={b.id} className="acts" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>{p.name || 'Alguém'} <span className={'st ' + c}>{t}</span></span>
-                  <WaButton phone={p.phone} text={driverMsg(b)}>Avisar</WaButton>
+                <div key={b.id} className="paxrow">
+                  <span className={paxClass(c)}>{p.name || 'Alguém'} <small>{t}</small></span>
+                  <WaButton small phone={p.phone} text={driverMsg(b)}>Avisar</WaButton>
                 </div>
               )
             })}
           </div>
           {delayOpen && (
-            <div className="cbox full">
-              <b>Quanto tempo de atraso?</b> Depois toque em “Avisar” ao lado de cada passageiro.
+            <div className="cbox warn">
+              <span><b>Quanto tempo de atraso?</b> Depois toque em “Avisar” ao lado de cada passageiro.</span>
               <div className="acts">
                 {DELAYS.map((m) => <button key={m} className="btn sea" onClick={() => { setDelay(m); setDelayOpen(false) }}>{m} min</button>)}
               </div>
             </div>
           )}
           {cancelStep && (
-            <div className="cbox full">
-              <b>Cancelar esta carona?</b> {r.pax.length ? 'Avise os passageiros nos botões acima antes de confirmar.' : ''}
+            <div className="cbox">
+              <span><b>Cancelar esta carona?</b> {r.pax.length ? 'Avise os passageiros nos botões acima antes de confirmar.' : ''}</span>
               <div className="acts">
                 <button className="btn" onClick={cancelRide}>Sim, cancelar</button>
                 <button className="btn ghost" onClick={() => setCancelStep(false)}>Não</button>
               </div>
             </div>
           )}
-          <div className="acts full">
+          <div className="acts">
             {r.delay_min
               ? <button className="btn ghost" onClick={clearDelay}>Tirar aviso de atraso</button>
               : <button className="btn sea" onClick={() => setDelayOpen(!delayOpen)}>Vou atrasar</button>}
-            {!cancelStep && <button className="btn ghost" onClick={() => { setCancelStep(true); toast('Avise os passageiros antes de cancelar.') }}>Cancelar carona</button>}
+            {!cancelStep && <button className="btn quiet" onClick={() => { setCancelStep(true); toast('Avise os passageiros antes de cancelar.') }}>Cancelar carona</button>}
           </div>
         </>
       )}

@@ -13,7 +13,10 @@ export default function Caronas({ rides, people, me, run, toast, go }) {
     <>
       <h1>Próximas caronas</h1>
       <p className="sub">Olá, {me.name.split(' ')[0]}! Escolha uma carona e reserve sua vaga.</p>
-      <input type="search" placeholder="Buscar por bairro, destino ou motorista" aria-label="Buscar caronas" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        <input type="search" placeholder="Bairro, destino ou motorista" aria-label="Buscar caronas" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       {list.length === 0 && <div className="empty" style={{ marginTop: 16 }}>{rides.length ? 'Nenhuma carona encontrada nessa busca.' : 'Ainda não há caronas marcadas.'}</div>}
       {list.map((r) => {
         const head = r.ride_date !== last ? <div className="day">{dayName(r.ride_date)}</div> : null
@@ -25,9 +28,9 @@ export default function Caronas({ rides, people, me, run, toast, go }) {
           </div>
         )
       })}
-      <div className="empty" style={{ marginTop: 16 }}>
+      <div className="empty" style={{ marginTop: 24 }}>
         Não achou o que precisa?
-        <div className="acts" style={{ justifyContent: 'center' }}>
+        <div className="acts">
           <button className="btn ghost" onClick={() => go('pedir')}>Pedir uma carona</button>
           <button className="btn ghost" onClick={() => go('oferecer')}>Oferecer carona</button>
         </div>

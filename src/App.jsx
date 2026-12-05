@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase, configured } from './supabase.js'
-import { iso } from './lib.js'
+import { initials, iso } from './lib.js'
 import Login from './pages/Login.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Caronas from './pages/Caronas.jsx'
@@ -150,7 +150,7 @@ export default function App() {
   const Page = { caronas: Caronas, oferecer: Oferecer, pedir: Pedir, minhas: Minhas, coordenacao: me.is_coord ? Coordenacao : Caronas }[tab]
 
   return (
-    <Shell onProfile={() => go('perfil')} toast={toastMsg}>
+    <Shell onProfile={() => go('perfil')} name={me.name} toast={toastMsg}>
       <main>
         {loadError && <p className="error">Problema ao carregar: {loadError}</p>}
         <Page {...ctx} />
@@ -158,7 +158,7 @@ export default function App() {
       <nav aria-label="Seções" style={{ '--n': tabs.length }}>
         {tabs.map(([k, l]) => (
           <button key={k} className="tab" aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[k]}</svg>
+            <i><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[k]}</svg></i>
             {l}
           </button>
         ))}
@@ -167,16 +167,18 @@ export default function App() {
   )
 }
 
-function Shell({ children, onProfile, onLogout, toast }) {
+function Shell({ children, onProfile, onLogout, toast, name }) {
   return (
     <div className="shell">
       <div className="app">
         <header>
           <div className="brand">
             <img src="/icon.svg" alt="" />
-            Caronas Sonhar Acordado
+            <span><b>Caronas</b><small>Sonhar Acordado</small></span>
           </div>
-          {onProfile && <button className="hbtn" onClick={onProfile}>Meu perfil</button>}
+          {onProfile && (name
+            ? <button className="avatar-btn" onClick={onProfile} aria-label="Meu perfil" title="Meu perfil">{initials(name)}</button>
+            : <button className="hbtn" onClick={onProfile}>Meu perfil</button>)}
           {onLogout && <button className="hbtn" onClick={onLogout}>Sair</button>}
         </header>
         {children}
