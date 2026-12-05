@@ -21,7 +21,7 @@ export default function Minhas({ me, rides, people, requests, run, toast, go }) 
       {asDriver.length ? asDriver.map((r) => card(r, 'motorista')) : (
         <div className="empty">
           Nenhuma carona oferecida.
-          <div className="acts" style={{ justifyContent: 'center' }}><button className="btn ghost" onClick={() => go('oferecer')}>Oferecer carona</button></div>
+          <div className="acts"><button className="btn ghost" onClick={() => go('oferecer')}>Oferecer carona</button></div>
         </div>
       )}
 
@@ -29,11 +29,11 @@ export default function Minhas({ me, rides, people, requests, run, toast, go }) 
       {mine.map((x) => (
         <div key={x.id} className="card">
           <span className={'chip' + (x.status === 'atendido' ? ' ok' : '')}>{x.status === 'atendido' ? 'Carona encontrada' : 'Aguardando coordenação'}</span>
-          <div className="route" style={{ marginTop: 6 }}>{x.origin} → {x.destination}</div>
+          <div style={{ fontWeight: 700, marginTop: 8 }}>{x.origin} → {x.destination}</div>
           <div className="meta">{dayName(x.req_date)}, por volta de {hhmm(x.req_time)}</div>
           {x.status === 'aberto' && (
-            <div className="acts">
-              <button className="btn ghost" onClick={() => run(supabase.from('requests').update({ status: 'cancelado' }).eq('id', x.id), 'Pedido cancelado.')}>Cancelar pedido</button>
+            <div className="acts" style={{ marginTop: 10 }}>
+              <button className="btn quiet" onClick={() => run(supabase.from('requests').update({ status: 'cancelado' }).eq('id', x.id), 'Pedido cancelado.')}>Cancelar pedido</button>
             </div>
           )}
         </div>

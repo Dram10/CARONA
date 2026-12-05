@@ -26,6 +26,8 @@ export function shortDay(d) {
 export const hhmm = (t) => (t || '').slice(0, 5)
 export const when = (r) => `${shortDay(r.ride_date)} às ${hhmm(r.ride_time)}`
 export const firstName = (name) => (name || 'Alguém').split(' ')[0]
+// Iniciais para o círculo de avatar. Ex.: "Marta Souza" -> "MS"
+export const initials = (name = '') => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?'
 
 // A confirmação de presença abre na véspera e no dia da carona.
 export const confirmWindow = (r) => r.ride_date === iso(0) || r.ride_date === iso(1)
