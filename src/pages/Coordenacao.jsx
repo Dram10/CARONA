@@ -11,6 +11,9 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
   const free = rides.reduce((s, r) => s + left(r), 0)
   const riding = rides.reduce((s, r) => s + r.pax.length, 0)
   const name = (id) => people[id]?.name || 'Alguém'
+  const waiting = Object.values(people).filter((p) => !p.approved && !p.is_coord).sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''))
+  const setAccess = (p, approved) =>
+    run(supabase.from('profiles').update({ approved }).eq('id', p.id), approved ? `${p.name} foi aprovado(a).` : `${p.name} perdeu o acesso.`)
 
   // Passageiros que ainda não confirmaram (véspera e dia)
   const pending = rides.filter(confirmWindow).flatMap((r) => r.pax.filter((b) => !b.confirmed_at).map((b) => ({ r, b })))
@@ -34,7 +37,7 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
   }
 
   const toggleCoord = (p) =>
-    run(supabase.from('profiles').update({ is_coord: !p.is_coord }).eq('id', p.id), p.is_coord ? `${p.name} saiu da coordenação.` : `${p.name} agora é da coordenação.`)
+    run(supabase.from('profiles').update(p.is_coord ? { is_coord: false } : { is_coord: true, approved: true }).eq('id', p.id), p.is_coord ? `${p.name} saiu da coordenação.` : `${p.name} agora é da coordenação.`)
 
   return (
     <>
@@ -46,6 +49,22 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
         <div className="stat"><b>{free}</b><span>vagas livres</span></div>
         <div className="stat"><b>{riding}</b><span>pessoas com carona</span></div>
       </div>
+
+      {waiting.length > 0 && (
+        <>
+          <h2>Cadastros aguardando aprovação ({waiting.length})</h2>
+          <p className="meta">Só aprove quem você reconhece como voluntário ou participante da ONG. Antes disso, a pessoa não vê caronas nem telefones.</p>
+          {waiting.map((p) => (
+            <div key={p.id} className="card acts" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 0 }}>
+              <span><b>{p.name}</b><br /><span className="meta">{showPhone(p.phone)}{p.bairro ? ' · ' + p.bairro : ''}</span></span>
+              <span className="acts" style={{ marginTop: 0 }}>
+                <button className="btn sea" onClick={() => setAccess(p, true)}>Aprovar</button>
+                <WaButton phone={p.phone} text={`Oi, ${firstName(p.name)}! Aqui é ${me.name}, da coordenação da Sonhar Acordado. Recebemos seu cadastro no app de caronas.`}>Falar</WaButton>
+              </span>
+            </div>
+          ))}
+        </>
+      )}
 
       <h2>Pedidos para encaixar</h2>
       {open.length === 0 && <div className="empty">Nenhum pedido em aberto.</div>}
@@ -110,8 +129,13 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
           <h2>Pessoas cadastradas ({Object.keys(people).length})</h2>
           {Object.values(people).sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
             <div key={p.id} className="card acts" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 0 }}>
-              <span><b>{p.name}</b> {p.is_coord && <span className="chip ok">coordenação</span>}<br /><span className="meta">{showPhone(p.phone)}{p.bairro ? ' · ' + p.bairro : ''}</span></span>
-              {p.id !== me.id && <button className="btn ghost" onClick={() => toggleCoord(p)}>{p.is_coord ? 'Tirar da coordenação' : 'Tornar coordenação'}</button>}
+              <span><b>{p.name}</b> {p.is_coord && <span className="chip ok">coordenação</span>}{!p.approved && !p.is_coord && <span className="chip">aguardando</span>}<br /><span className="meta">{showPhone(p.phone)}{p.bairro ? ' · ' + p.bairro : ''}</span></span>
+              {p.id !== me.id && (
+                <span className="acts" style={{ marginTop: 0 }}>
+                  {!p.is_coord && <button className="btn ghost" onClick={() => setAccess(p, !p.approved)}>{p.approved ? 'Tirar acesso' : 'Aprovar'}</button>}
+                  <button className="btn ghost" onClick={() => toggleCoord(p)}>{p.is_coord ? 'Tirar da coordenação' : 'Tornar coordenação'}</button>
+                </span>
+              )}
             </div>
           ))}
         </>

@@ -68,7 +68,7 @@ export default function App() {
     if (!session) return
     const today = iso(0)
     const [p, r, q] = await Promise.all([
-      supabase.from('profiles').select('id,name,phone,bairro,is_coord'),
+      supabase.from('profiles').select('id,name,phone,bairro,is_coord,approved,created_at'),
       supabase.from('rides').select('*').eq('canceled', false).gte('ride_date', today).order('ride_date').order('ride_time'),
       supabase.from('requests').select('*').gte('req_date', today).neq('status', 'cancelado').order('req_date').order('req_time'),
     ])
@@ -94,6 +94,7 @@ export default function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rides' }, later)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, later)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, later)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, later)
       .subscribe()
     const onFocus = () => load()
     addEventListener('focus', onFocus)
@@ -126,6 +127,21 @@ export default function App() {
     return (
       <Shell onLogout={() => supabase.auth.signOut()} toast={toastMsg}>
         <Perfil me={me} session={session} done={() => { load(); go('caronas') }} toast={toast} />
+      </Shell>
+    )
+
+  // Cadastro ainda não aprovado pela coordenação: não vê caronas nem telefones
+  if (!me.approved && !me.is_coord)
+    return (
+      <Shell onProfile={() => go('perfil')} onLogout={() => supabase.auth.signOut()} toast={toastMsg}>
+        <main>
+          <h1>Cadastro recebido</h1>
+          <p className="sub">
+            Obrigado, {me.name.split(' ')[0]}! Para proteger os dados dos membros, a coordenação da Sonhar Acordado
+            confere cada cadastro antes de liberar as caronas.
+          </p>
+          <div className="cbox">Assim que for aprovado, esta tela muda sozinha. Se demorar, fale com a coordenação da ONG.</div>
+        </main>
       </Shell>
     )
 

@@ -27,7 +27,7 @@ export default function Login({ toast }) {
       <form onSubmit={submit}>
         <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Senha
-          <input type="password" autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} required minLength={6}
+          <input type="password" autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} required minLength={mode === 'criar' ? 8 : 6}
             value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         {err && <p className="error">{err}</p>}
@@ -45,7 +45,7 @@ export default function Login({ toast }) {
 function traduz(m) {
   if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.'
   if (/already registered/i.test(m)) return 'Este e-mail já tem conta. Use "Já tenho conta".'
-  if (/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.'
+  if (/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.'
   if (/Email not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar.'
   return m
 }
