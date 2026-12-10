@@ -9,6 +9,7 @@ import { z } from 'zod'
 const MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5.5'
 // Usa o mesmo projeto do app (VITE_...). As variáveis SUPABASE_* da integração da Vercel
 // apontam para outro projeto Supabase.
+// Usa as mesmas variáveis do app (VITE_*), para falar com o mesmo banco que a tela usa.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
 
@@ -29,7 +30,8 @@ const schema = z.object({
 })
 
 export async function POST(request) {
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
+  // Na Vercel a função entra no AI Gateway sozinha (OIDC), sem chave. Fora dela, precisa da chave.
+  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL) {
     return json(503, { error: 'A IA ainda não foi configurada. Falta colocar a AI_GATEWAY_API_KEY na Vercel.' })
   }
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase não configurado no servidor.' })
@@ -99,6 +101,9 @@ export async function POST(request) {
     out = res.output
   } catch (e) {
     console.error('IA falhou:', e?.message)
+    if (/auth|401|403|oidc/i.test(String(e?.message))) {
+      return json(503, { error: 'A IA ainda não foi liberada na Vercel. Peça ajuda para ligar o AI Gateway do projeto.' })
+    }
     return json(502, { error: 'A IA não respondeu agora. Tente de novo em instantes.' })
   }
 
