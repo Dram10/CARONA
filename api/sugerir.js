@@ -29,7 +29,8 @@ const schema = z.object({
 })
 
 export async function POST(request) {
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
+  // Na Vercel a função entra no AI Gateway sozinha (OIDC), sem chave. Fora dela, precisa da chave.
+  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL) {
     return json(503, { error: 'A IA ainda não foi configurada. Falta colocar a AI_GATEWAY_API_KEY na Vercel.' })
   }
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase não configurado no servidor.' })
@@ -99,6 +100,9 @@ export async function POST(request) {
     out = res.output
   } catch (e) {
     console.error('IA falhou:', e?.message)
+    if (/auth|401|403|oidc/i.test(String(e?.message))) {
+      return json(503, { error: 'A IA ainda não foi liberada na Vercel. Peça ajuda para ligar o AI Gateway do projeto.' })
+    }
     return json(502, { error: 'A IA não respondeu agora. Tente de novo em instantes.' })
   }
 

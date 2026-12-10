@@ -91,6 +91,8 @@ A IA roda numa função do servidor da Vercel (`api/sugerir.js`), pelo **Vercel 
 2. No projeto **carona**, vá em **Settings > Environment Variables**, crie `AI_GATEWAY_API_KEY` com a chave e marque **Production** e **Preview**.
 3. Em **Deployments**, clique em **⋯ > Redeploy** no último deploy para a chave valer.
 
+Na Vercel a chave não é obrigatória: a função entra no AI Gateway pelo OIDC do projeto (Settings > Security). A chave só é necessária para rodar fora da Vercel.
+
 Só a coordenação consegue usar. A IA recebe apenas dias, horários, lugares e observações dos pedidos, sem nomes nem telefones, e não muda nada no banco sozinha.
 O modelo padrão é `anthropic/claude-sonnet-5.5`; para trocar, crie a variável `AI_MODEL` com outro modelo do AI Gateway.
 
