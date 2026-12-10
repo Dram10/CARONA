@@ -66,6 +66,21 @@ Na atualização de segurança de dezembro de 2026 (aprovação de cadastros), r
 update public.profiles set approved = true;
 ```
 
+### Ligar a entrada pelo celular
+
+Na tela de login, a pessoa pode digitar o e-mail **ou** o celular com DDD, e a senha.
+Para entrar pelo celular, o servidor da Vercel (`api/entrar.js`) acha a conta ligada àquele número.
+Ele precisa de uma chave secreta do Supabase, que fica só na Vercel e nunca vai para o celular.
+
+1. No Supabase, abra **Project Settings > API Keys**. Em **Secret keys**, copie a chave que começa com `sb_secret_` (se não houver, clique em **Create new secret key**).
+2. Na Vercel, no projeto **carona**, vá em **Settings > Environment Variables**, crie `SUPABASE_SECRET_KEY` com essa chave e marque **Production** e **Preview**.
+3. Em **Deployments**, clique em **⋯ > Redeploy** no último deploy.
+4. Rode o `supabase/schema.sql` de novo no **SQL Editor**: ele passa a impedir dois cadastros com o mesmo celular.
+
+Nunca cole essa chave em mensagens, no código ou em lugar público: com ela dá para ler e mudar o banco inteiro.
+Enquanto a chave não estiver na Vercel, entrar pelo e-mail continua funcionando normalmente.
+O cadastro novo continua sendo feito com e-mail e senha (o e-mail serve para recuperar a conta).
+
 ### Ligar a sugestão da IA (opcional)
 
 A IA roda numa função do servidor da Vercel (`api/sugerir.js`), pelo **Vercel AI Gateway**. A chave nunca vai para o celular.
@@ -86,7 +101,7 @@ Abra o endereço do app no celular.
 ## Privacidade (LGPD)
 
 No primeiro acesso, cada pessoa autoriza o uso de nome, celular e bairro para organizar as caronas.
-Os dados só aparecem para membros aprovados pela coordenação. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
+O nome aparece para membros aprovados pela coordenação. Celular e bairro só aparecem para a coordenação e para quem está na mesma carona (motorista e passageiros), para combinarem pelo WhatsApp. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
 Cada pessoa pode apagar a própria conta em **Meu perfil > Apagar minha conta**; isso remove login, cadastro, caronas, reservas e pedidos.
 A coordenação também pode remover alguém em **Supabase > Authentication > Users**.
 
@@ -114,3 +129,4 @@ Organização:
 - Lembretes automáticos pelo WhatsApp (exige a API oficial do WhatsApp Business, que é paga por conversa).
 - Caronas de volta e caronas que se repetem toda semana.
 - Login com Google.
+- Entrar com código por SMS ou WhatsApp, sem senha (exige um serviço pago de envio, como Twilio).

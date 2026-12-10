@@ -24,7 +24,10 @@ export default function Perfil({ me, session, done, toast }) {
       ? await supabase.from('profiles').insert({ id: session.user.id, ...row })
       : await supabase.from('profiles').update(row).eq('id', me.id)
     setBusy(false)
-    if (error) return setErr(error.message)
+    if (error) {
+      if (/duplicate|unique|profiles_phone/i.test(error.message)) return setErr('Este celular já está em outro cadastro. Fale com a coordenação.')
+      return setErr(error.message)
+    }
     toast(first ? 'Cadastro feito! Bem-vindo.' : 'Perfil atualizado.')
     done()
   }
@@ -56,8 +59,9 @@ export default function Perfil({ me, session, done, toast }) {
           <label className="check">
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              Autorizo a ONG Sonhar Acordado a guardar meu nome, celular e bairro para organizar caronas. Esses dados
-              ficam visíveis apenas para membros aprovados pela coordenação e posso apagá-los quando quiser em "Meu perfil".
+              Autorizo a ONG Sonhar Acordado a guardar meu nome, celular e bairro para organizar caronas. Meu nome
+              aparece para membros aprovados pela coordenação. Celular e bairro só aparecem para a coordenação e para quem
+              estiver na mesma carona que eu. Posso apagar tudo quando quiser em "Meu perfil".
             </span>
           </label>
         )}
