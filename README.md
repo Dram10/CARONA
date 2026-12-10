@@ -72,8 +72,9 @@ Na tela de login, a pessoa pode digitar o e-mail **ou** o celular com DDD, e a s
 Para entrar pelo celular, o servidor da Vercel (`api/entrar.js`) acha a conta ligada àquele número.
 Ele precisa de uma chave secreta do Supabase, que fica só na Vercel e nunca vai para o celular.
 
-1. No Supabase, abra **Project Settings > API Keys**. Em **Secret keys**, copie a chave que começa com `sb_secret_` (se não houver, clique em **Create new secret key**).
-2. Na Vercel, no projeto **carona**, vá em **Settings > Environment Variables**, crie `SUPABASE_SECRET_KEY` com essa chave e marque **Production** e **Preview**.
+1. No Supabase, abra o projeto **CARONA** (organização "Dram10's Org") e vá em **Project Settings > API Keys**. Em **Secret keys**, copie a chave que começa com `sb_secret_` (se não houver, clique em **Create new secret key**).
+2. Na Vercel, no projeto **carona**, vá em **Settings > Environment Variables**, crie `CARONA_SUPABASE_SECRET_KEY` com essa chave e marque **Production** e **Preview**.
+   (Não use `SUPABASE_SECRET_KEY`: essa foi criada pela integração Supabase da Vercel e é de outro projeto.)
 3. Em **Deployments**, clique em **⋯ > Redeploy** no último deploy.
 4. Rode o `supabase/schema.sql` de novo no **SQL Editor**: ele passa a impedir dois cadastros com o mesmo celular.
 
