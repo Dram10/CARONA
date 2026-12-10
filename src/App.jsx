@@ -67,8 +67,10 @@ export default function App() {
   const load = useCallback(async () => {
     if (!session) return
     const today = iso(0)
-    const [p, r, q] = await Promise.all([
-      supabase.from('profiles').select('id,name,phone,bairro,is_coord,approved,created_at'),
+    // Telefone e bairro vêm à parte: só de quem a pessoa pode ver (mesma carona ou coordenação)
+    const [p, c, r, q] = await Promise.all([
+      supabase.from('profiles').select('id,name,is_coord,approved,created_at'),
+      supabase.rpc('contacts'),
       supabase.from('rides').select('*').eq('canceled', false).gte('ride_date', today).order('ride_date').order('ride_time'),
       supabase.from('requests').select('*').gte('req_date', today).neq('status', 'cancelado').order('req_date').order('req_time'),
     ])
@@ -77,7 +79,9 @@ export default function App() {
     const ids = r.data.map((x) => x.id)
     const b = ids.length ? await supabase.from('bookings').select('*').in('ride_id', ids) : { data: [] }
     if (b.error) return setLoadError(b.error.message)
-    const people = Object.fromEntries(p.data.map((x) => [x.id, x]))
+    // Se a função ainda não existir no banco, o app segue funcionando, só sem os telefones
+    const contact = Object.fromEntries((c.data || []).map((x) => [x.id, x]))
+    const people = Object.fromEntries(p.data.map((x) => [x.id, { ...x, phone: contact[x.id]?.phone, bairro: contact[x.id]?.bairro }]))
     setMe(people[session.user.id] || null)
     setData({ rides: r.data, bookings: b.data, people, requests: q.data })
     setLoadError('')

@@ -101,7 +101,7 @@ Abra o endereço do app no celular.
 ## Privacidade (LGPD)
 
 No primeiro acesso, cada pessoa autoriza o uso de nome, celular e bairro para organizar as caronas.
-Os dados só aparecem para membros aprovados pela coordenação. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
+O nome aparece para membros aprovados pela coordenação. Celular e bairro só aparecem para a coordenação e para quem está na mesma carona (motorista e passageiros), para combinarem pelo WhatsApp. Os pedidos de carona só são vistos pela própria pessoa e pela coordenação.
 Cada pessoa pode apagar a própria conta em **Meu perfil > Apagar minha conta**; isso remove login, cadastro, caronas, reservas e pedidos.
 A coordenação também pode remover alguém em **Supabase > Authentication > Users**.
 

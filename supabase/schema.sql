@@ -185,6 +185,28 @@ grant execute on function public.is_member() to authenticated;
 grant execute on function public.delete_my_account() to authenticated;
 revoke execute on function public.delete_my_account() from anon, public;
 
+-- Telefone e bairro são dados pessoais: ninguém lê essas colunas direto da tabela.
+-- Cada pessoa vê os próprios; a coordenação vê de todos; e quem está na mesma carona
+-- (motorista e passageiros) vê o do outro, para combinar pelo WhatsApp.
+revoke select on public.profiles from authenticated;
+grant select (id, name, is_coord, approved, consent_at, created_at) on public.profiles to authenticated;
+
+create or replace function public.contacts()
+returns table (id uuid, phone text, bairro text)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.phone, p.bairro
+  from public.profiles p
+  where p.id = auth.uid()
+     or public.is_coord()
+     or (public.is_member() and exists (
+          select 1 from public.rides r join public.bookings b on b.ride_id = r.id
+          where not r.canceled and r.ride_date >= current_date - 1
+            and ((r.driver_id = auth.uid() and b.passenger_id = p.id)
+              or (b.passenger_id = auth.uid() and r.driver_id = p.id))))
+$$;
+revoke execute on function public.contacts() from anon, public;
+grant execute on function public.contacts() to authenticated;
+
 -- ---------- Regras de acesso (Row Level Security) ----------
 
 alter table public.profiles enable row level security;
@@ -192,8 +214,9 @@ alter table public.rides    enable row level security;
 alter table public.bookings enable row level security;
 alter table public.requests enable row level security;
 
--- Perfis: cada um vê o seu; membros aprovados veem nome e telefone dos outros
--- aprovados (para o WhatsApp); a coordenação vê todos, inclusive quem aguarda aprovação
+-- Perfis: cada um vê o seu; membros aprovados veem o nome dos outros aprovados;
+-- a coordenação vê todos, inclusive quem aguarda aprovação.
+-- (Telefone e bairro só pela função contacts(), mais acima.)
 drop policy if exists "perfis: ver"      on public.profiles;
 drop policy if exists "perfis: criar"    on public.profiles;
 drop policy if exists "perfis: editar"   on public.profiles;
