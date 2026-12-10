@@ -24,7 +24,10 @@ export default function Perfil({ me, session, done, toast }) {
       ? await supabase.from('profiles').insert({ id: session.user.id, ...row })
       : await supabase.from('profiles').update(row).eq('id', me.id)
     setBusy(false)
-    if (error) return setErr(error.message)
+    if (error) {
+      if (/duplicate|unique|profiles_phone/i.test(error.message)) return setErr('Este celular já está em outro cadastro. Fale com a coordenação.')
+      return setErr(error.message)
+    }
     toast(first ? 'Cadastro feito! Bem-vindo.' : 'Perfil atualizado.')
     done()
   }

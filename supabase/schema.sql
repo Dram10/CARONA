@@ -18,6 +18,17 @@ create table if not exists public.profiles (
 );
 -- Cadastro aprovado pela coordenação? Só quem foi aprovado vê as caronas e os telefones.
 alter table public.profiles add column if not exists approved boolean not null default false;
+-- Cada celular só pode estar em um cadastro, porque dá para entrar no app pelo celular.
+-- (11987654321 e 5511987654321 contam como o mesmo número.)
+-- Se já houver dois cadastros com o mesmo celular, aparece um aviso e o resto do arquivo roda normalmente;
+-- corrija um dos cadastros e rode o arquivo de novo.
+do $$
+begin
+  create unique index if not exists profiles_phone_key
+    on public.profiles ((regexp_replace(phone, '^55([0-9]{10,11})$', '\1')));
+exception when unique_violation then
+  raise notice 'Há celulares repetidos em profiles. Corrija e rode este arquivo de novo.';
+end $$;
 
 -- Caronas oferecidas pelos motoristas
 create table if not exists public.rides (
