@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.org.sonharacordado.caronas",
+      "sha256_cert_fingerprints": [
+        "A6:94:D4:3A:32:A1:9A:DB:DE:A4:18:12:8D:AE:42:FC:AE:91:E0:EE:EF:1B:C0:83:81:F1:84:EA:A6:F7:C1:C4"
+      ]
+    }
+  }
+]
