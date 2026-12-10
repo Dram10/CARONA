@@ -6,7 +6,8 @@ import { onlyDigits, showPhone } from '../lib.js'
 export default function Perfil({ me, session, done, toast }) {
   const first = !me
   const [name, setName] = useState(me?.name || '')
-  const [phone, setPhone] = useState(me ? showPhone(me.phone) : '')
+  // Quem criou a conta pelo celular já chega com ele preenchido
+  const [phone, setPhone] = useState(showPhone(me ? me.phone : session.user.user_metadata?.phone || ''))
   const [bairro, setBairro] = useState(me?.bairro || '')
   const [consent, setConsent] = useState(!first)
   const [busy, setBusy] = useState(false)
@@ -47,7 +48,7 @@ export default function Perfil({ me, session, done, toast }) {
       <p className="sub">
         {first
           ? 'Só falta isso. Seu celular serve para motoristas e passageiros falarem com você pelo WhatsApp.'
-          : session.user.email}
+          : session.user.email?.endsWith('.invalid') ? 'Conta criada pelo celular' : session.user.email}
       </p>
       <form onSubmit={submit}>
         <label>Nome<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label>

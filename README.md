@@ -80,7 +80,8 @@ Ele precisa de uma chave secreta do Supabase, que fica só na Vercel e nunca vai
 
 Nunca cole essa chave em mensagens, no código ou em lugar público: com ela dá para ler e mudar o banco inteiro.
 Enquanto a chave não estiver na Vercel, entrar pelo e-mail continua funcionando normalmente.
-O cadastro novo continua sendo feito com e-mail e senha (o e-mail serve para recuperar a conta).
+Criar conta também pode ser só com o celular (`api/cadastrar.js`). Nesse caso o servidor cria a conta com um e-mail interno, como `11987654321@celular.sonharacordado.invalid`, que nunca recebe mensagens.
+Se alguém que criou a conta pelo celular esquecer a senha, a coordenação troca a senha em **Supabase > Authentication > Users**.
 
 ### Ligar a sugestão da IA (opcional)
 
