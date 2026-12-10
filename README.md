@@ -12,6 +12,7 @@ Funciona no navegador do celular e pode ser instalado na tela inicial, sem loja 
 - **Confirmação no dia:** na véspera e no dia, o passageiro confirma se vai mesmo ou libera a vaga.
 - **WhatsApp:** botões que abrem o WhatsApp no número da pessoa com a mensagem pronta (atraso, pedir confirmação, cancelamento).
 - **Coordenação:** pedidos para encaixar, confirmações pendentes, ocupação dos carros, resumo para colar no grupo e gestão de quem é da coordenação.
+- **Sugestão da IA:** na aba Coordenação, o botão "Sugerir com IA" propõe quem vai em qual carona. A coordenação aprova cada encaixe (ou todos de uma vez).
 - Atualiza sozinho quando alguém reserva, confirma ou avisa atraso.
 
 ## Como colocar no ar (uma vez só, cerca de 30 minutos)
@@ -64,6 +65,17 @@ Na atualização de segurança de dezembro de 2026 (aprovação de cadastros), r
 ```sql
 update public.profiles set approved = true;
 ```
+
+### Ligar a sugestão da IA (opcional)
+
+A IA roda numa função do servidor da Vercel (`api/sugerir.js`), pelo **Vercel AI Gateway**. A chave nunca vai para o celular.
+
+1. Na Vercel, abra **AI Gateway > API Keys > Create key** e copie a chave.
+2. No projeto **carona**, vá em **Settings > Environment Variables**, crie `AI_GATEWAY_API_KEY` com a chave e marque **Production** e **Preview**.
+3. Em **Deployments**, clique em **⋯ > Redeploy** no último deploy para a chave valer.
+
+Só a coordenação consegue usar. A IA recebe apenas dias, horários, lugares e observações dos pedidos, sem nomes nem telefones, e não muda nada no banco sozinha.
+O modelo padrão é `anthropic/claude-sonnet-5.5`; para trocar, crie a variável `AI_MODEL` com outro modelo do AI Gateway.
 
 ### 4. Instalar no celular
 

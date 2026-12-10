@@ -6,6 +6,8 @@ import { confirmWindow, dayName, firstName, hhmm, shortDay, showPhone, when, map
 // Painel da coordenação: pedidos para encaixar, confirmações e ocupação.
 export default function Coordenacao({ me, rides, people, requests, run, toast }) {
   const [showTeam, setShowTeam] = useState(false)
+  const [ai, setAi] = useState(null) // { sugestoes, observacao } vindas da IA
+  const [aiBusy, setAiBusy] = useState(false)
   const open = requests.filter((x) => x.status === 'aberto')
   const left = (r) => r.seats - r.pax.length
   const free = rides.reduce((s, r) => s + left(r), 0)
@@ -22,6 +24,31 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
     const ok = await run(supabase.from('bookings').insert({ ride_id: r.id, passenger_id: x.person_id }))
     if (!ok) return
     await run(supabase.from('requests').update({ status: 'atendido', ride_id: r.id }).eq('id', x.id), `${name(x.person_id)} vai com ${name(r.driver_id)}.`)
+  }
+
+  // Pede à IA uma sugestão de encaixe. Nada muda no banco até a coordenação aprovar.
+  async function askAi() {
+    setAiBusy(true)
+    try {
+      const { data } = await supabase.auth.getSession()
+      const res = await fetch('/api/sugerir', { method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token || ''}` } })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) return toast(body.error || 'A IA não respondeu agora.')
+      setAi(body)
+      if (!body.sugestoes?.length) toast('A IA não achou encaixes novos.')
+    } catch {
+      toast('Sem conexão com a IA agora.')
+    } finally {
+      setAiBusy(false)
+    }
+  }
+  // Sugestões que ainda valem (pedido aberto e carona com vaga)
+  const aiList = (ai?.sugestoes || [])
+    .map((s) => ({ ...s, x: open.find((x) => x.id === s.request_id), r: rides.find((r) => r.id === s.ride_id) }))
+    .filter((s) => s.x && s.r && left(s.r) > 0)
+  async function approveAll() {
+    for (const s of aiList) await assign(s.x, s.r)
+    setAi(null)
   }
 
   function copySummary() {
@@ -67,6 +94,26 @@ export default function Coordenacao({ me, rides, people, requests, run, toast })
       )}
 
       <h2>Pedidos para encaixar</h2>
+      {open.length > 0 && (
+        <div className="card ai">
+          <div style={{ fontWeight: 700 }}>Sugestão da IA</div>
+          <p className="meta">A IA olha os pedidos e as caronas com vaga e sugere quem vai com quem. Nada muda até você aprovar. A IA recebe só dias, horários e lugares, sem nomes nem telefones.</p>
+          {aiList.map((s) => (
+            <div key={s.request_id} className="ai-item">
+              <div><b>{name(s.x.person_id)}</b> com <b>{firstName(name(s.r.driver_id))}</b>, {shortDay(s.r.ride_date)} às {hhmm(s.r.ride_time)} ({s.r.origin} → {s.r.destination})</div>
+              {s.motivo && <div className="meta">{s.motivo}</div>}
+              <div className="acts">
+                <button className="btn sea" onClick={() => assign(s.x, s.r)}>Aprovar</button>
+              </div>
+            </div>
+          ))}
+          {ai?.observacao && <p className="meta">{ai.observacao}</p>}
+          <div className="acts">
+            {aiList.length > 1 && <button className="btn sea" onClick={approveAll}>Aprovar todas ({aiList.length})</button>}
+            <button className="btn ghost" onClick={askAi} disabled={aiBusy}>{aiBusy ? 'Pensando…' : ai ? 'Sugerir de novo' : 'Sugerir com IA'}</button>
+          </div>
+        </div>
+      )}
       {open.length === 0 && <div className="empty">Nenhum pedido em aberto.</div>}
       {open.map((x) => {
         const opts = rides
