@@ -5,8 +5,9 @@
 // Precisa da variável SUPABASE_SECRET_KEY na Vercel (chave secreta, só no servidor).
 import { createClient } from '@supabase/supabase-js'
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+// Usa o mesmo projeto do app (VITE_...) primeiro, para não misturar projetos diferentes
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
+const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
 const SECRET_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -41,7 +42,10 @@ export async function POST(request) {
 
   const admin = createClient(SUPABASE_URL, SECRET_KEY, noSession)
   const { data: rows, error } = await admin.from('profiles').select('id').in('phone', [digits, '55' + digits]).limit(2)
-  if (error) return json(500, { error: 'Não consegui entrar agora. Tente de novo.' })
+  if (error) {
+    console.error('entrar: falha ao procurar o celular:', error.code, error.message)
+    return json(500, { error: 'Não consegui entrar agora. Tente de novo.' })
+  }
   // Nenhum ou mais de um cadastro com esse celular: não dá para saber quem é
   if (rows.length !== 1) return json(400, { error: WRONG })
 
