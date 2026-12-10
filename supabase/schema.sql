@@ -207,6 +207,11 @@ $$;
 revoke execute on function public.contacts() from anon, public;
 grant execute on function public.contacts() to authenticated;
 
+-- O servidor do app (api/entrar.js, com a chave secreta) precisa achar a conta pelo celular.
+-- Projetos novos do Supabase não liberam as tabelas nem para a chave secreta, então liberamos só isto.
+grant usage on schema public to service_role;
+grant select (id, phone) on public.profiles to service_role;
+
 -- ---------- Regras de acesso (Row Level Security) ----------
 
 alter table public.profiles enable row level security;
