@@ -9,6 +9,7 @@ import { z } from 'zod'
 const MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5.5'
 // Usa o mesmo projeto do app (VITE_...). As variáveis SUPABASE_* da integração da Vercel
 // apontam para outro projeto Supabase.
+// Usa as mesmas variáveis do app (VITE_*), para falar com o mesmo banco que a tela usa.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
 
